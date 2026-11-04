@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { asProfile } from "@/lib/types";
 import type { RunEvent } from "@/lib/types";
 import ResultView from "./ResultView";
 
@@ -48,11 +49,17 @@ export default function RunChain({ chainId, steps, photos }: { chainId: string; 
   const [current, setCurrent] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const running = phase === "running";
   const chosen = preview ?? tree?.image_url ?? null;
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // The finished card appears at the end; bring it into view.
+  useEffect(() => {
+    if (phase === "done") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [phase]);
 
   const choose = (f: File | undefined) => {
     if (!f) return;
@@ -233,9 +240,8 @@ export default function RunChain({ chainId, steps, photos }: { chainId: string; 
           </div>
         )}
         {phase !== "idle" &&
-          steps.map((s, i) => {
+          steps.map((s) => {
             const p = progress[s.position] ?? { text: "", status: "waiting" as Status };
-            const isLast = i === total - 1;
             return (
               <div key={s.position} className={`card p-5 ${p.status === "waiting" ? "opacity-60" : ""}`}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -246,27 +252,29 @@ export default function RunChain({ chainId, steps, photos }: { chainId: string; 
                 </div>
                 {p.status !== "waiting" && (
                   <div className="mt-3">
-                    {isLast && p.status === "done" && output ? (
-                      <>
-                        <p className="eyebrow mb-2 text-like">The result</p>
-                        <ResultView output={output} />
-                      </>
-                    ) : (
-                      <div className={`prose-box max-h-72 overflow-auto ${p.status === "writing" ? "caret" : ""}`}>{p.text || (p.status === "writing" ? " " : "")}</div>
-                    )}
+                    <div className={`prose-box max-h-72 overflow-auto ${p.status === "writing" ? "caret" : ""}`}>{p.text || (p.status === "writing" ? " " : "")}</div>
                   </div>
                 )}
               </div>
             );
           })}
-        {phase === "done" && runId && (
-          <div className="card flex flex-wrap items-center justify-between gap-3 border-ok/40 p-4">
-            <p className="text-sm">
-              <b>Saved.</b> This run is now under the chain&apos;s results.
-            </p>
-            <Link href={`/runs/${runId}`} className="btn btn-primary btn-sm">
-              Open the result
-            </Link>
+        {phase === "done" && runId && output && (
+          <div ref={resultRef} className="card scroll-mt-20 overflow-hidden border-like/40">
+            <div className="grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              {chosen && <img src={chosen} alt="" className="aspect-square w-full object-cover sm:h-full" />}
+              <div className="p-5">
+                <p className="eyebrow text-like">{asProfile(output) ? "Its dating profile" : "The result"}</p>
+                <div className="mt-3">
+                  <ResultView output={output} />
+                </div>
+                <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+                  <Link href={`/runs/${runId}`} className="btn btn-primary btn-sm">
+                    Open the result
+                  </Link>
+                  <span className="muted text-xs">Saved under this chain&apos;s results.</span>
+                </div>
+              </div>
+            </div>
           </div>
         )}
         {phase === "error" && runId && (

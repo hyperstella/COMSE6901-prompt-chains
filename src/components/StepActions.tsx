@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { deleteStep, moveStep } from "@/app/(app)/chains/actions";
+import { moveStep } from "@/app/(app)/chains/actions";
 
-/** Edit, move up, move down and delete for one step on the chain page. */
+/** Edit, move up and move down for one step on the chain page. Delete is in the editor. */
 export default function StepActions({
   stepId,
   chainId,
@@ -57,17 +57,6 @@ export default function StepActions({
           onClick={() => run(() => moveStep(stepId, chainId, "down"))}
         >
           ↓
-        </button>
-        <button
-          type="button"
-          className="btn btn-danger btn-sm"
-          disabled={pending}
-          onClick={() => {
-            if (!confirm(`Delete step ${index + 1}, "${name}"? The steps after it move up.`)) return;
-            run(() => deleteStep(stepId, chainId));
-          }}
-        >
-          Delete
         </button>
       </div>
       {error && (

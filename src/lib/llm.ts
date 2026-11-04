@@ -171,7 +171,9 @@ function explain(error: unknown, p: Provider, model: string): never {
   if (error instanceof OpenAI.APIError) {
     if ([401, 402, 403].includes(error.status ?? 0)) {
       console.error(`${p.slug} refused the request`, error.status, error.message);
-      throw new ChainError(`${p.slug} refused the request (${error.status}): check its key or credits.`);
+      // The provider's own words usually say exactly what's missing (a key, credits, a card on file).
+      const why = error.message.replace(/\s*Please visit \S+/i, "").replace(/^\d{3}\s*/, "").trim();
+      throw new ChainError(`${p.slug} refused the request (${error.status}): ${why || "check its key or credits"}.`);
     }
     if (error.status === 429 || error.status === 503) throw new ChainError(`${model} is overloaded right now. Try again in a minute.`);
     if (error.status === 404) throw new ChainError(`${p.slug} doesn't know the model "${model}". Pick another model for this step.`);

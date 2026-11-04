@@ -1,7 +1,7 @@
 # Treendr Chains
 
 The prompt chain tool for [Treendr](https://github.com/hyperstella/COMSE6901), the dating app for
-Columbia's trees. Third app on the same Supabase database, next to Treendr itself and the
+Columbia's trees. Live at [treendr-chains.vercel.app](https://treendr-chains.vercel.app). Third app on the same Supabase database, next to Treendr itself and the
 [admin panel](https://github.com/hyperstella/COMSE6901-admin-panel).
 
 A **prompt chain** is the recipe the AI follows to turn a photo of a tree into its dating profile:

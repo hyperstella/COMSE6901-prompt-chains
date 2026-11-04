@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 /** Asks first, then runs a server action that deletes something. */
@@ -15,7 +14,6 @@ export default function DeleteButton({
   label?: string;
   className?: string;
 }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -31,7 +29,6 @@ export default function DeleteButton({
           start(async () => {
             const result = await action();
             if (result?.error) setError(result.error);
-            else router.refresh(); // actions that redirect never get here
           });
         }}
       >

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteStep, moveStep } from "@/app/(app)/chains/actions";
 
@@ -19,7 +18,6 @@ export default function StepActions({
   total: number;
   name: string;
 }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -28,7 +26,7 @@ export default function StepActions({
     start(async () => {
       const result = await fn();
       if (result.error) setError(result.error);
-      else router.refresh(); // show the new order
+      // On success the action revalidates the page, and its response re-renders it.
     });
   };
 

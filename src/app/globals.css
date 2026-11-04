@@ -1,0 +1,345 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ theme
+   Light by default, dark when the system asks for it (unless the toggle
+   says light), and dark when the toggle says dark. The toggle writes
+   data-theme on <html>; a tiny script in the layout restores it before paint. */
+
+:root {
+  color-scheme: light;
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --surface-2: #eceee8;
+  --ink: #1f2a28;
+  --ink-2: #566260;
+  --ink-3: #8a9391;
+  --line: rgb(31 42 40 / 0.12);
+  --accent: #1e4d46;
+  --accent-ink: #f6f0e3;
+  --mint: #97d3bd;
+  --like: #d9566d;
+  --like-ink: #fff6f2;
+  --warn: #b45e44;
+  --ok: #3f7d38;
+  --shadow: 0 1px 2px rgb(31 42 40 / 0.05), 0 12px 28px -20px rgb(31 42 40 / 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121716;
+    --surface: #1a2120;
+    --surface-2: #232c2a;
+    --ink: #e8ece9;
+    --ink-2: #a7b1ae;
+    --ink-3: #74807d;
+    --line: rgb(232 236 233 / 0.12);
+    --accent: #8fd3bf;
+    --accent-ink: #0f2b26;
+    --mint: #5aa98f;
+    --like: #f08aa0;
+    --like-ink: #2a1118;
+    --warn: #e2947e;
+    --ok: #8fcf86;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px -20px rgb(0 0 0 / 0.8);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121716;
+  --surface: #1a2120;
+  --surface-2: #232c2a;
+  --ink: #e8ece9;
+  --ink-2: #a7b1ae;
+  --ink-3: #74807d;
+  --line: rgb(232 236 233 / 0.12);
+  --accent: #8fd3bf;
+  --accent-ink: #0f2b26;
+  --mint: #5aa98f;
+  --like: #f08aa0;
+  --like-ink: #2a1118;
+  --warn: #e2947e;
+  --ok: #8fcf86;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px -20px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-mint: var(--mint);
+  --color-like: var(--like);
+  --color-like-ink: var(--like-ink);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------- the kit */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1;
+}
+
+.wordmark {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-transform: lowercase;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    background-color 0.15s ease;
+}
+.btn:hover {
+  filter: brightness(1.06);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-like {
+  background: var(--like);
+  color: var(--like-ink);
+}
+.btn-quiet {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-quiet:hover {
+  background: var(--surface-2);
+}
+.btn-danger {
+  background: transparent;
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+.btn-sm {
+  padding: 0.38rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.field {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.45;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+textarea.field {
+  resize: vertical;
+}
+
+.label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.hint {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.pill-accent {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.pill-like {
+  background: color-mix(in srgb, var(--like) 14%, transparent);
+  color: var(--like);
+}
+.pill-ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+.pill-warn {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--warn);
+}
+
+/* A prompt or a model's reply, kept readable. */
+.prose-box {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The numbered badge on a step. */
+.step-no {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+/* Steps in a chain are drawn as a column with arrows between them. */
+.steps > li + li::before {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 1.4rem;
+  margin: 0 auto;
+  background: var(--line);
+}
+
+/* The light / dark / system control. */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.segmented button[aria-checked="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Soft entrance for streamed text. */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret::after {
+  content: "▍";
+  margin-left: 1px;
+  color: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}

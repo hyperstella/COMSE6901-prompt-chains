@@ -197,8 +197,11 @@ export async function listTreePhotos(db: SupabaseClient, limit = 12): Promise<Tr
  * is unique: park every step above 1000 first, then number them.
  */
 export async function setOrder(db: SupabaseClient, chainId: string, ids: string[]): Promise<string | null> {
+  // Park above whatever positions exist now (a failed earlier pass may have left some parked).
+  const { data: top } = await db.from("prompt_chain_steps").select("position").eq("chain_id", chainId).order("position", { ascending: false }).limit(1).maybeSingle<{ position: number }>();
+  const park = Math.max(1000, top?.position ?? 0) + 1;
   for (const [i, id] of ids.entries()) {
-    const { error } = await db.from("prompt_chain_steps").update({ position: 1001 + i }).eq("id", id).eq("chain_id", chainId);
+    const { error } = await db.from("prompt_chain_steps").update({ position: park + i }).eq("id", id).eq("chain_id", chainId);
     if (error) return error.message;
   }
   for (const [i, id] of ids.entries()) {

@@ -22,6 +22,10 @@ const text = (fd: FormData, key: string) => {
 };
 
 function explain(message: string) {
+  if (/prompt_chain_steps_kind_check/.test(message)) {
+    return "Chains with more than two steps need the database update in supabase/chains_tool.sql. Run it in the Supabase SQL editor, then try again.";
+  }
+  if (/prompt_chain_steps_chain_id_position_key/.test(message)) return "Two steps collided on the same position. Try again.";
   if (/duplicate key/i.test(message)) return "There's already a chain with that name.";
   if (/does not exist|schema cache/i.test(message)) {
     return "The database tables aren't there yet. Run supabase/observability.sql (Treendr) and supabase/chains_tool.sql (this app) in the Supabase SQL editor.";
@@ -131,7 +135,10 @@ export async function createStep(chainId: string, _state: FormState, fd: FormDat
     .insert({ ...fields, chain_id: chainId, position, kind: kindFor(position, position) });
   if (error) return { error: explain(error.message) };
   // The step before it is no longer the last one.
-  if (position > 1) await renumber(db, chainId);
+  if (position > 1) {
+    const renumberError = await renumber(db, chainId);
+    if (renumberError) return { error: `The step was added, but the steps couldn't be renumbered: ${explain(renumberError)}` };
+  }
   revalidatePath(`/chains/${chainId}`);
   redirect(`/chains/${chainId}`);
 }
@@ -156,7 +163,7 @@ export async function deleteStep(stepId: string, chainId: string): Promise<Resul
   if (error) return { error: explain(error.message) };
   const renumberError = await renumber(db, chainId);
   revalidatePath(`/chains/${chainId}`);
-  return renumberError ? { error: renumberError } : {};
+  return renumberError ? { error: explain(renumberError) } : {};
 }
 
 /** Swaps a step with its neighbour, then renumbers 1..n and refreshes the kinds. */

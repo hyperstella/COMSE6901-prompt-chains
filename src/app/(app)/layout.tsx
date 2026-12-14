@@ -21,6 +21,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/" className="rounded-full px-3 py-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">
               All chains
             </Link>
+            <Link href="/compare" className="rounded-full px-3 py-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">
+              Compare
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <ThemeToggle />

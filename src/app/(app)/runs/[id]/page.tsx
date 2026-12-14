@@ -27,7 +27,12 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Back href={run.chain_id ? `/chains/${run.chain_id}` : "/"} label={run.chain_name} />
-        <DeleteButton action={remove} confirm="Delete this result?" label="Delete result" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/compare/runs?a=${run.id}`} className="btn btn-quiet btn-sm">
+            Compare with another result
+          </Link>
+          <DeleteButton action={remove} confirm="Delete this result?" label="Delete result" />
+        </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

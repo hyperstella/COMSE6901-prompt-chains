@@ -21,6 +21,9 @@ export default async function ChainsPage() {
           </p>
         }
       >
+        <Link href="/compare" className="btn btn-quiet">
+          Compare two chains
+        </Link>
         <Link href="/chains/new" className="btn btn-primary">
           New chain
         </Link>

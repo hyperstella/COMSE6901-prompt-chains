@@ -10,7 +10,7 @@ import { requireSuperadmin } from "@/lib/auth";
 import { fmtDate, getChain, listChains, listRuns, listTreePhotos, modelLabel, shareOf, type Step } from "@/lib/chains";
 import { chainStats } from "@/lib/stats";
 import { ADMIN_URL } from "@/lib/links";
-import { deleteChain } from "../actions";
+import { deleteChain, duplicateChain } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +57,13 @@ export default async function ChainPage({ params }: PageProps<"/chains/[id]">) {
               </a>
             </div>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link href={`/compare?a=${chain.id}`} className="btn btn-quiet">
+              Compare
+            </Link>
+            <form action={duplicateChain.bind(null, chain.id)}>
+              <button className="btn btn-quiet">Duplicate</button>
+            </form>
             <Link href={`/chains/${chain.id}/edit`} className="btn btn-quiet">
               Edit
             </Link>

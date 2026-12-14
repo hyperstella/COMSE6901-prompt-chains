@@ -70,6 +70,37 @@ export async function createChain(_state: FormState, fd: FormData): Promise<Form
   redirect(`/chains/${data.id}`);
 }
 
+/** Copies a chain and all its steps, so a variant can be tried next to the original. */
+export async function duplicateChain(id: string): Promise<void> {
+  const { db } = await requireSuperadmin();
+  if (!UUID.test(id)) return;
+  const [{ data: chain }, { data: steps }, { data: names }] = await Promise.all([
+    db.from("prompt_chains").select("name, description").eq("id", id).maybeSingle<{ name: string; description: string | null }>(),
+    db.from("prompt_chain_steps").select("position, kind, name, system_prompt, user_prompt, temperature, max_tokens, model_id, fallback_model_id").eq("chain_id", id).order("position"),
+    db.from("prompt_chains").select("name, slug").returns<{ name: string; slug: string }[]>(),
+  ]);
+  if (!chain) return;
+  const taken = new Set((names ?? []).flatMap((n) => [n.name, n.slug]));
+  let name = `${chain.name} (copy)`.slice(0, 80);
+  for (let n = 2; taken.has(name) && n < 50; n++) name = `${chain.name} (copy ${n})`.slice(0, 80);
+  let slug = slugify(name);
+  for (let n = 2; taken.has(slug) && n < 50; n++) slug = `${slugify(name)}-${n}`;
+
+  const { data: made, error } = await db.from("prompt_chains").insert({ slug, name, description: chain.description, is_active: true }).select("id").single();
+  if (error || !made) throw new Error(explain(error?.message ?? "The copy wasn't created."));
+  if (steps?.length) {
+    const { error: stepError } = await db.from("prompt_chain_steps").insert(steps.map((s) => ({ ...s, chain_id: made.id })));
+    if (stepError) {
+      await db.from("prompt_chains").delete().eq("id", made.id);
+      throw new Error(explain(stepError.message));
+    }
+  }
+  // Weight 0: a copy never writes real Treendr trees until an admin gives it a share.
+  await db.from("prompt_chain_mix").insert({ chain_id: made.id, weight: 0 });
+  revalidatePath("/");
+  redirect(`/chains/${made.id}`);
+}
+
 export async function updateChain(id: string, _state: FormState, fd: FormData): Promise<FormState> {
   const { db } = await requireSuperadmin();
   const fields = chainFields(fd);

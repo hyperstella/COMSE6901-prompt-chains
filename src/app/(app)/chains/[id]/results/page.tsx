@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ChainStatsView from "@/components/ChainStatsView";
 import DeleteButton from "@/components/DeleteButton";
 import ResultView from "@/components/ResultView";
 import { Back, PageHead, SetupNotice } from "@/components/ui";
 import { requireSuperadmin } from "@/lib/auth";
 import { fmtDate, fmtSeconds, getChain, listRuns } from "@/lib/chains";
+import { chainStats } from "@/lib/stats";
 import { deleteRun } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +41,8 @@ export default async function ResultsPage({ params }: PageProps<"/chains/[id]/re
 
       {missing && <SetupNotice />}
       {error && <p className="text-sm text-warn">{error}</p>}
+
+      {!missing && runs.length > 0 && <ChainStatsView stats={chainStats(runs)} />}
 
       {!missing && runs.length === 0 && <p className="muted">Nothing yet. Run the chain and the result lands here.</p>}
 

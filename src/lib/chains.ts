@@ -77,6 +77,9 @@ export type ChainSummary = Chain & {
   steps: { id: string; position: number; name: string }[];
   weight: number;
   runs: number;
+  /** Share of settled runs that finished, 0..100; null before any run. */
+  successRate: number | null;
+  avgMs: number | null;
 };
 
 export type TreePhoto = { id: string; image_url: string; tree_name: string };
@@ -105,12 +108,30 @@ export async function listChains(db: SupabaseClient): Promise<{ chains: ChainSum
     db.from("prompt_chains").select("*").order("created_at").returns<Chain[]>(),
     db.from("prompt_chain_steps").select("id, chain_id, position, name").order("position").returns<{ id: string; chain_id: string; position: number; name: string }[]>(),
     db.from("prompt_chain_mix").select("chain_id, weight").returns<{ chain_id: string; weight: number }[]>(),
-    db.from("prompt_chain_runs").select("chain_id").limit(5000).returns<{ chain_id: string | null }[]>(),
+    db.from("prompt_chain_runs").select("chain_id, status, duration_ms").limit(5000).returns<{ chain_id: string | null; status: string; duration_ms: number | null }[]>(),
   ]);
   if (error) return { chains: [], error: error.message, setupNeeded: isMissingTable(error) };
 
   const runCount = new Map<string, number>();
   for (const r of runs ?? []) if (r.chain_id) runCount.set(r.chain_id, (runCount.get(r.chain_id) ?? 0) + 1);
+  const tally = new Map<string, { ok: number; bad: number; ms: number[] }>();
+  for (const r of runs ?? []) {
+    if (!r.chain_id) continue;
+    const t = tally.get(r.chain_id) ?? { ok: 0, bad: 0, ms: [] };
+    if (r.status === "succeeded") {
+      t.ok++;
+      if (typeof r.duration_ms === "number") t.ms.push(r.duration_ms);
+    } else if (r.status === "failed") t.bad++;
+    tally.set(r.chain_id, t);
+  }
+  const rateOf = (id: string) => {
+    const t = tally.get(id);
+    return t && t.ok + t.bad ? Math.round((t.ok / (t.ok + t.bad)) * 100) : null;
+  };
+  const avgOf = (id: string) => {
+    const ms = tally.get(id)?.ms ?? [];
+    return ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : null;
+  };
   const weight = new Map((mix ?? []).map((m) => [m.chain_id, m.weight]));
 
   return {
@@ -119,6 +140,8 @@ export async function listChains(db: SupabaseClient): Promise<{ chains: ChainSum
       steps: (steps ?? []).filter((s) => s.chain_id === c.id).map(({ id, position, name }) => ({ id, position, name })),
       weight: weight.get(c.id) ?? 0,
       runs: runCount.get(c.id) ?? 0,
+      successRate: rateOf(c.id),
+      avgMs: avgOf(c.id),
     })),
     error: null,
     setupNeeded: isMissingTable(runError),

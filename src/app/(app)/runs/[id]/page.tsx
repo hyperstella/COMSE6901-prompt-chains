@@ -91,6 +91,8 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
                         <h3 className="font-semibold">{s.name}</h3>
                         <span className="muted mono ml-auto text-xs">
                           {s.model} · {fmtSeconds(s.latency_ms)}
+                          {run.duration_ms ? ` · ${Math.round((s.latency_ms / run.duration_ms) * 100)}% of the run` : ""} ·{" "}
+                          {s.output.trim().split(/\s+/).filter(Boolean).length} words
                         </span>
                       </div>
                       <div className="prose-box mt-3">{s.output}</div>

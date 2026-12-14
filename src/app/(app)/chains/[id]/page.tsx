@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ChainStatsView from "@/components/ChainStatsView";
 import DeleteButton from "@/components/DeleteButton";
 import ResultView from "@/components/ResultView";
 import RunChain from "@/components/RunChain";
@@ -7,6 +8,7 @@ import StepActions from "@/components/StepActions";
 import { Back, Pipeline, SetupNotice } from "@/components/ui";
 import { requireSuperadmin } from "@/lib/auth";
 import { fmtDate, getChain, listChains, listRuns, listTreePhotos, modelLabel, shareOf, type Step } from "@/lib/chains";
+import { chainStats } from "@/lib/stats";
 import { ADMIN_URL } from "@/lib/links";
 import { deleteChain } from "../actions";
 
@@ -21,14 +23,16 @@ export async function generateMetadata({ params }: PageProps<"/chains/[id]">) {
 export default async function ChainPage({ params }: PageProps<"/chains/[id]">) {
   const { db } = await requireSuperadmin();
   const { id } = await params;
-  const [loaded, { chains }, { runs, missing }, photos] = await Promise.all([
+  const [loaded, { chains }, { runs: allRuns, missing }, photos] = await Promise.all([
     getChain(db, id),
     listChains(db),
-    listRuns(db, id, 6),
+    listRuns(db, id, 200),
     listTreePhotos(db, 12),
   ]);
   if (!loaded) notFound();
   const { chain, steps, weight } = loaded;
+  const runs = allRuns.slice(0, 6);
+  const stats = chainStats(allRuns);
   const share = shareOf({ id: chain.id, weight, is_active: chain.is_active }, chains);
   const total = chains.find((c) => c.id === chain.id)?.runs ?? runs.length;
 
@@ -66,6 +70,15 @@ export default async function ChainPage({ params }: PageProps<"/chains/[id]">) {
           </div>
         </div>
       </div>
+
+      {/* ----------------------------------------------------------- numbers */}
+      {!missing && (
+        <section>
+          <h2 className="display text-3xl">How it&apos;s doing</h2>
+          <p className="muted mt-1 mb-4 text-sm">From this chain&apos;s saved runs{allRuns.length === 200 ? " (the latest 200)" : ""}.</p>
+          <ChainStatsView stats={stats} />
+        </section>
+      )}
 
       {/* ----------------------------------------------------------- steps */}
       <section>

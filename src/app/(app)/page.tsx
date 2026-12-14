@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ErrorNotice, PageHead, Pipeline, SetupNotice } from "@/components/ui";
 import { requireSuperadmin } from "@/lib/auth";
-import { listChains, shareOf } from "@/lib/chains";
+import { fmtSeconds, listChains, shareOf } from "@/lib/chains";
 
 export const dynamic = "force-dynamic";
 
@@ -92,7 +92,19 @@ export default async function ChainsPage() {
                   <div className="mt-4">
                     <Pipeline steps={c.steps} />
                   </div>
-                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+                  <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                    {[
+                      ["Runs", String(c.runs)],
+                      ["Finished", c.successRate == null ? "–" : `${c.successRate}%`],
+                      ["Avg time", fmtSeconds(c.avgMs) || "–"],
+                    ].map(([k, v]) => (
+                      <div key={k} className="rounded-xl bg-surface-2 px-2 py-2">
+                        <dt className="muted text-[11px] uppercase tracking-wide">{k}</dt>
+                        <dd className="mt-0.5 text-lg font-semibold tabular-nums">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                     <Link href={`/chains/${c.id}`} className="btn btn-quiet btn-sm">
                       Open
                     </Link>
